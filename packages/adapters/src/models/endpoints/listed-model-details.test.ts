@@ -93,7 +93,7 @@ describe("listedModelDetails", () => {
     });
   });
 
-  it("treats empty modality values as no support", () => {
+  it("treats unusable modality values as no support", () => {
     expect(
       listedModelDetails({
         input_modalities: [
@@ -113,6 +113,14 @@ describe("listedModelDetails", () => {
         ],
       }),
     ).toEqual({ images: false, reasoning: false, thinkingLevels: [] });
+    expect(
+      listedModelDetails({
+        input_modalities: [
+          { type: "text" },
+          { type: "image", supported_inputs: { sources: { type: "enum", values: ["url"] } } },
+        ],
+      }).images,
+    ).toBe(false);
   });
 
   it("distinguishes no usable reasoning efforts from an unreadable list", () => {
