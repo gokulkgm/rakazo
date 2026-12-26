@@ -1526,11 +1526,17 @@ describe("built-in public compatible host", () => {
     ).resolves.toEqual(["chat-model", "untagged-model"]);
     expect(String(transport.mock.calls[0]?.[0])).toBe("https://api.deepinfra.com/v1/me");
   });
-  it("hides Relace's specialized apply and search models from discovery", async () => {
+  it("hides Relace's specialized models and fills in the efforts its list leaves out", async () => {
     const transport = vi.fn(async () =>
       Response.json({
         data: [
           { id: "deepseek-ai/DeepSeek-V4.1-Flash-1214" },
+          {
+            id: "z-ai/glm-5.3",
+            output_modalities: [
+              { type: "text", supported_parameters: { reasoning: { type: "boolean" } } },
+            ],
+          },
           { id: "relace-apply-3" },
           { id: "relace-search" },
         ],
@@ -1543,6 +1549,7 @@ describe("built-in public compatible host", () => {
       ),
     ).resolves.toEqual({
       "deepseek-ai/DeepSeek-V4.1-Flash-1214": {},
+      "z-ai/glm-5.3": { reasoning: true, thinkingLevels: ["off", "low", "medium", "high", "max"] },
     });
   });
   it("does not verify unrelated compatible servers and rejects missing keys", async () => {

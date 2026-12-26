@@ -33,6 +33,8 @@ export const COMPATIBLE_ENDPOINT_PRESETS: CompatibleEndpointPreset[] = [
     baseUrl: "https://models.relace.ai/v1",
     promptCacheKey: true,
     excludedModelIdPrefixes: ["relace-apply", "relace-search"],
+    // The list names no efforts, and some of its models refuse `minimal` and `xhigh`.
+    thinkingLevels: ["off", "low", "medium", "high", "max"],
   },
 ];
 

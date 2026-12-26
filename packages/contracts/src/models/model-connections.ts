@@ -489,6 +489,8 @@ export const CompatibleEndpointPresetSchema = z.object({
   promptCacheKey: z.boolean().optional(),
   /** Listed model-id prefixes that are not ordinary agent models. */
   excludedModelIdPrefixes: z.array(z.string()).optional(),
+  /** The efforts every reasoning model here accepts, for a model list that names none. */
+  thinkingLevels: z.array(ThinkingLevelSchema).optional(),
 });
 export type CompatibleEndpointPreset = z.infer<typeof CompatibleEndpointPresetSchema>;
 

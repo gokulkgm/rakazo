@@ -753,9 +753,11 @@ export async function probeOpenAiCompatibleModelDetails(
 ): Promise<Record<string, ListedModelDetails>> {
   const details: Record<string, ListedModelDetails> = Object.create(null);
   await listOpenAiCompatibleModels(input, fetchImpl, signal, opts, details);
+  const presetLevels = compatibleEndpointPreset(input.baseUrl)?.thinkingLevels;
   // A later row or page can increase the context window for the same model.
   for (const model of Object.values(details)) {
     if (!modelOutputLeavesInputRoom(model.maxTokens, model.contextWindow)) delete model.maxTokens;
+    if (model.reasoning && presetLevels) model.thinkingLevels ??= [...presetLevels];
     // A model can reason internally without accepting any named effort.
     if (model.thinkingLevels?.length === 0) model.reasoning = false;
     else if (!model.reasoning) delete model.thinkingLevels;
