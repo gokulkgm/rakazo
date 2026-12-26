@@ -40,6 +40,7 @@ import {
   assertAllowedOpenAiCompatibleRequestUrl,
   assertAllowedOpenAiCompatibleUrl,
   assertHttpsForKeyedOpenAiCompatibleUrl,
+  compatibleEndpointPreset,
   isPrivateOpenAiCompatibleHostname,
   loopbackOnHost,
   normalizeOpenAiCompatibleBaseUrl,
@@ -144,6 +145,9 @@ export function openAiCompatibleModel(
             // Responses can make optional fields required when `strict` is omitted.
             // Let Pi send `strict: false` unless the tool opts into constrained sampling.
             ...(apiProtocol === "responses" ? { supportsStrictMode: true } : {}),
+            ...(compatibleEndpointPreset(baseUrl)?.promptCacheKey
+              ? { promptCacheKeyMode: "enabled" as const }
+              : {}),
             supportsReasoningEffort: reasoning,
             thinkingFormat: "openai",
           },
@@ -579,7 +583,12 @@ function probeModelIds(
   const ids: string[] = [];
   for (const entry of entries) {
     const id = typeof entry?.id === "string" ? entry.id.trim() : "";
-    if (!id || (opts.chatOnly && isTaggedNonChatModel(entry))) continue;
+    if (
+      !id ||
+      (opts.chatOnly && isTaggedNonChatModel(entry)) ||
+      opts.excludedModelIdPrefixes?.some((prefix) => id.startsWith(prefix))
+    )
+      continue;
     if (id.length > MAX_MODEL_ID_LENGTH || ids.length >= maxModelIds) {
       throw new ConnectionSetupError("Model server returned too many or overly long model ids");
     }
@@ -719,6 +728,7 @@ type OpenAiCompatibleListInput = {
 };
 type OpenAiCompatibleListOptions = OpenAiCompatibleUrlPolicy & {
   catalogProbe?: boolean;
+  excludedModelIdPrefixes?: readonly string[];
   onLabel?: (id: string, name: string) => void;
 };
 
@@ -812,11 +822,17 @@ async function listOpenAiCompatibleModels(
       }
       return overTransport(readBoundedJson(response, opts));
     };
+    const excludedModelIdPrefixes = compatibleEndpointPreset(baseUrl.href)?.excludedModelIdPrefixes;
     while (true) {
       const body = await readPage();
       const pageIds = probeModelIds(
         body,
-        { ...opts, containsSecret, chatOnly: baseUrl.hostname === "api.deepinfra.com" },
+        {
+          ...opts,
+          containsSecret,
+          chatOnly: baseUrl.hostname === "api.deepinfra.com",
+          excludedModelIdPrefixes,
+        },
         details,
       );
       if (ids.length + pageIds.length > maxModelIds) {

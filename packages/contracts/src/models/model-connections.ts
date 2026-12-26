@@ -485,6 +485,10 @@ export const CompatibleEndpointPresetSchema = z.object({
   publicModels: z.boolean().optional(),
   /** The protocol a new connection to this service starts on. */
   apiProtocol: ModelApiProtocolSchema.optional(),
+  /** The endpoint routes prompt caches by OpenAI `prompt_cache_key`. */
+  promptCacheKey: z.boolean().optional(),
+  /** Listed model-id prefixes that are not ordinary agent models. */
+  excludedModelIdPrefixes: z.array(z.string()).optional(),
 });
 export type CompatibleEndpointPreset = z.infer<typeof CompatibleEndpointPresetSchema>;
 
