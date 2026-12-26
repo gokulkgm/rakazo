@@ -121,7 +121,9 @@ function modalityModelDetails(model: Record<string, unknown>): {
   const imageSources = enumStrings(imageConstraints?.sources);
   const images = !inputs
     ? undefined
-    : imageInput !== undefined && imageSources?.length !== 0 && imageReferences !== 0;
+    : imageInput !== undefined &&
+      (imageSources === undefined || imageSources.includes("base64")) &&
+      imageReferences !== 0;
   const reasoning = !outputParameters
     ? undefined
     : declaredParameterSupport(outputParameters.reasoning) === true ||
