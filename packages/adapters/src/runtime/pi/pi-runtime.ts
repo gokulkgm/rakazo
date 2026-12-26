@@ -413,9 +413,14 @@ export class PiAgentRuntime implements AgentRuntime {
             }
             // Scope the session after fallback selects the connection, independently of history.
             const config = target.config;
+            const promptCacheKey =
+              target.model.compat &&
+              "promptCacheKeyMode" in target.model.compat &&
+              target.model.compat.promptCacheKeyMode === "enabled";
+            const sessionAffinity = config.cacheCapabilities?.sessionAffinity === true;
             if (
               config.provider === OPENAI_COMPATIBLE_PROVIDER_ID &&
-              config.cacheCapabilities?.sessionAffinity
+              (sessionAffinity || promptCacheKey)
             ) {
               const sessionId = createHash("sha256")
                 .update(
@@ -432,7 +437,9 @@ export class PiAgentRuntime implements AgentRuntime {
               options = {
                 ...options,
                 sessionId,
-                headers: { "x-session-id": sessionId, ...options?.headers },
+                ...(sessionAffinity
+                  ? { headers: { "x-session-id": sessionId, ...options?.headers } }
+                  : {}),
               };
             }
             return withPiThinkingActivity(
