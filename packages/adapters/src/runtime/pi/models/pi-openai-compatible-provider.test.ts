@@ -1526,6 +1526,25 @@ describe("built-in public compatible host", () => {
     ).resolves.toEqual(["chat-model", "untagged-model"]);
     expect(String(transport.mock.calls[0]?.[0])).toBe("https://api.deepinfra.com/v1/me");
   });
+  it("hides Relace's specialized apply and search models from discovery", async () => {
+    const transport = vi.fn(async () =>
+      Response.json({
+        data: [
+          { id: "deepseek-ai/DeepSeek-V4.1-Flash-1214" },
+          { id: "relace-apply-3" },
+          { id: "relace-search" },
+        ],
+      }),
+    );
+    await expect(
+      probeOpenAiCompatibleModelDetails(
+        { baseUrl: "https://models.relace.ai/v1", apiKey: "fake-key" },
+        transport,
+      ),
+    ).resolves.toEqual({
+      "deepseek-ai/DeepSeek-V4.1-Flash-1214": {},
+    });
+  });
   it("does not verify unrelated compatible servers and rejects missing keys", async () => {
     const transport = vi.fn();
     await verifyOpenAiCompatibleApiKey({ baseUrl: "https://other.test/v1" }, transport);

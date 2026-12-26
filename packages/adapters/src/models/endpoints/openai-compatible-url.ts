@@ -27,6 +27,13 @@ export const COMPATIBLE_ENDPOINT_PRESETS: CompatibleEndpointPreset[] = [
     apiProtocol: "responses",
   },
   { id: "deepinfra", name: "DeepInfra", baseUrl: "https://api.deepinfra.com/v1/openai" },
+  {
+    id: "relace",
+    name: "Relace",
+    baseUrl: "https://models.relace.ai/v1",
+    promptCacheKey: true,
+    excludedModelIdPrefixes: ["relace-apply", "relace-search"],
+  },
 ];
 
 const BUILT_IN_PUBLIC_MODEL_HOSTS = presetHosts(COMPATIBLE_ENDPOINT_PRESETS);
